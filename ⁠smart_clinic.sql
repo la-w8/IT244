@@ -68,7 +68,55 @@ CREATE TABLE Medicines (
     price DECIMAL(10, 2) NOT NULL,
     stock_quantity INT NOT NULL
 );
--- 8. Core JOIN Queries
+
+
+-- Disable Safe Updates for UPDATE & DELETE
+SET SQL_SAFE_UPDATES = 0;
+
+--8.  DML: Insert Records into Tables
+INSERT INTO Patients (first_name, last_name, phone, email, gender, date_of_birth) VALUES
+('Ahmed', 'Al-Mansoor', '0501112233', 'ahmed.m@example.com', 'Male', '1990-05-15'),
+('Sara', 'Al-Otaibi', '0502223344', 'sara.o@example.com', 'Female', '1995-08-22'),
+('Khaled', 'Al-Zahrani', '0503334455', 'khaled.z@example.com', 'Male', '1985-12-10'),
+('Mona', 'Al-Shehri', '0504445566', 'mona.s@example.com', 'Female', '1998-03-01'),
+('Omar', 'Al-Ghamdi', '0505556677', 'omar.g@example.com', 'Male', '2000-11-18');
+
+INSERT INTO Doctors (first_name, last_name, specialization, phone, email) VALUES
+('Dr. Fahad', 'Al-Harbi', 'Cardiology', '0561110000', 'fahad.harbi@clinic.com'),
+('Dr. Reem', 'Al-Dossary', 'Dermatology', '0562220000', 'reem.dossary@clinic.com'),
+('Dr. Abdullah', 'Al-Qahtani', 'Orthopedics', '0563330000', 'abdullah.q@clinic.com'),
+('Dr. Huda', 'Al-Saeed', 'Pediatrics', '0564440000', 'huda.saeed@clinic.com'),
+('Dr. Youssef', 'Al-Mutairi', 'General Practice', '0565550000', 'youssef.m@clinic.com');
+
+INSERT INTO Appointments (patient_id, doctor_id, appointment_date, appointment_time, status) VALUES
+(1, 1, '2026-09-01', '09:00:00', 'Completed'),
+(2, 2, '2026-09-01', '10:30:00', 'Completed'),
+(3, 3, '2026-09-02', '11:00:00', 'Scheduled'),
+(4, 4, '2026-09-02', '14:00:00', 'Completed'),
+(5, 5, '2026-09-03', '15:30:00', 'Cancelled');
+
+INSERT INTO Treatments (appointment_id, description, cost) VALUES
+(1, 'Electrocardiogram (ECG) & Consultation', 350.00),
+(2, 'Laser Skin Treatment Session', 500.00),
+(3, 'Knee Joint X-Ray and Assessment', 250.00),
+(4, 'General Pediatric Checkup & Routine Vaccination', 150.00),
+(5, 'Initial Consultation (Cancelled appointment check)', 0.00);
+
+INSERT INTO Payments (appointment_id, amount, payment_date, payment_method) VALUES
+(1, 350.00, '2026-09-01', 'Credit Card'),
+(2, 500.00, '2026-09-01', 'Cash'),
+(3, 250.00, '2026-09-02', 'Insurance'),
+(4, 150.00, '2026-09-02', 'Credit Card'),
+(5, 0.00, '2026-09-03', 'Cash');
+
+INSERT INTO Medicines (medicine_name, category, price, stock_quantity) VALUES
+('Panadol Extra', 'Pain Relief', 15.50, 100),
+('Amoxicillin 500mg', 'Antibiotics', 45.00, 50),
+('Omeprazole 20mg', 'Gastrointestinal', 32.00, 30),
+('Cetanil 10mg', 'Antihistamine', 22.00, 75),
+('Ibuprofen 400mg', 'Anti-inflammatory', 18.00, 120);
+
+-- 9. Core JOIN Queries
 -- Query 1: Retrieve appointment details with Patient and Doctor names
 SELECT 
     a.appointment_id,
@@ -92,3 +140,34 @@ SELECT
     a.status
 FROM Patients p
 LEFT JOIN Appointments a ON p.patient_id = a.patient_id;
+
+-- Nested Query 1: Find patients with treatment cost > average
+SELECT * FROM Patients 
+WHERE patient_id IN (
+    SELECT a.patient_id 
+    FROM Appointments a
+    JOIN Treatments t ON a.appointment_id = t.appointment_id
+    WHERE t.cost > (SELECT AVG(cost) FROM Treatments)
+);
+
+-- Nested Query 2: Find doctors who have completed at least one appointment
+SELECT first_name, last_name, specialization 
+FROM Doctors 
+WHERE doctor_id IN (
+    SELECT DISTINCT doctor_id 
+    FROM Appointments 
+    WHERE status = 'Completed'
+);
+
+-- UPDATE Statement: Update phone number and email for patient 1
+UPDATE Patients 
+SET phone = '0509998877', email = 'ahmed.new@example.com' 
+WHERE patient_id = 1;
+
+-- View Updated Patient Record
+SELECT * FROM Patients WHERE patient_id = 1;
+
+-- DELETE Statement: Remove cancelled appointments
+DELETE FROM Appointments 
+WHERE status = 'Cancelled';
+
