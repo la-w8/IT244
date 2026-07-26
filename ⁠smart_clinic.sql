@@ -171,3 +171,22 @@ SELECT * FROM Patients WHERE patient_id = 1;
 DELETE FROM Appointments 
 WHERE status = 'Cancelled';
 
+-- a View for patient names, last names, and phone numbers.
+ CREATE VIEW  view_patient_phone_numbers AS
+ SELECT first_name, last_name, phone
+ FROM patients;
+ 
+-- adding a TRIGGER for timestamped updates on patients
+
+DELIMITER $$
+
+CREATE TRIGGER update_last_modified
+BEFORE UPDATE ON patients
+FOR EACH ROW
+BEGIN
+    SET NEW.last_modified = NOW();
+END;
+$$
+
+DELIMITER ;
+
