@@ -159,6 +159,16 @@ WHERE patient_id IN (
     JOIN Treatments t ON a.appointment_id = t.appointment_id
     WHERE t.cost > (SELECT AVG(cost) FROM Treatments)
 );
+-- Aggregate Function with GROUP BY Query: Count total appointments per doctor
+
+SELECT 
+    d.doctor_id,
+    CONCAT(d.first_name, ' ', d.last_name) AS doctor_name,
+    d.specialization,
+    COUNT(a.appointment_id) AS total_appointments
+FROM Doctors d
+LEFT JOIN Appointments a ON d.doctor_id = a.doctor_id
+GROUP BY d.doctor_id, d.first_name, d.last_name, d.specialization;
 
 -- Nested Query 2: Find doctors who have completed at least one appointment
 SELECT first_name, last_name, specialization 
