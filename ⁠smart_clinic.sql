@@ -16,7 +16,8 @@ CREATE TABLE Patients (
     phone VARCHAR(15) NOT NULL,
     email VARCHAR(100) UNIQUE,
     gender ENUM('Male', 'Female') NOT NULL,
-    date_of_birth DATE NOT NULL
+    date_of_birth DATE NOT NULL,
+    last_modified TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
 -- 3. Create Doctors Table
@@ -158,7 +159,19 @@ WHERE doctor_id IN (
     FROM Appointments 
     WHERE status = 'Completed'
 );
+-- adding a TRIGGER for timestamped updates on patients
 
+DELIMITER $$
+
+CREATE TRIGGER update_last_modified
+BEFORE UPDATE ON patients
+FOR EACH ROW
+BEGIN
+    SET NEW.last_modified = NOW();
+END;
+$$
+
+DELIMITER ;
 -- UPDATE Statement: Update phone number and email for patient 1
 UPDATE Patients 
 SET phone = '0509998877', email = 'ahmed.new@example.com' 
@@ -176,17 +189,5 @@ WHERE status = 'Cancelled';
  SELECT first_name, last_name, phone
  FROM patients;
  
--- adding a TRIGGER for timestamped updates on patients
 
-DELIMITER $$
-
-CREATE TRIGGER update_last_modified
-BEFORE UPDATE ON patients
-FOR EACH ROW
-BEGIN
-    SET NEW.last_modified = NOW();
-END;
-$$
-
-DELIMITER ;
 
