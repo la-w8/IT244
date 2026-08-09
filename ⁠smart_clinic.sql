@@ -141,6 +141,15 @@ SELECT
     a.status
 FROM Patients p
 LEFT JOIN Appointments a ON p.patient_id = a.patient_id;
+--  SELECT Query: Retrieve medicines with stock less than 60
+
+SELECT 
+    medicine_name, 
+    category, 
+    price, 
+    stock_quantity 
+FROM Medicines 
+WHERE stock_quantity < 60;
 
 -- Nested Query 1: Find patients with treatment cost > average
 SELECT * FROM Patients 
