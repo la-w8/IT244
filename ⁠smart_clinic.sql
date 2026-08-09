@@ -188,6 +188,7 @@ WHERE status = 'Cancelled';
  CREATE VIEW  view_patient_phone_numbers AS
  SELECT first_name, last_name, phone
  FROM patients;
- 
+
+
 
 
